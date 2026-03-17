@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Data Governance Quality Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#f0ede8;--surf:#fff;--surf2:#f7f4f0;--surf3:#edeae4;
+  --bdr:#dedad2;--bdr2:#c8c3b8;
+  --tx:#18160f;--tx2:#5c5850;--tx3:#a09c94;
+  --ac:#14325a;--ac2:#1e4a82;--acl:#e5edf6;
+  --gold:#a8720a;--goldl:#faf0dc;
+  --grn:#256040;--grnl:#e4f2ea;
+  --amb:#9e5800;--ambl:#fdf1e0;
+  --red:#8b2020;--redl:#fceaea;
+  --tel:#1a5c50;--tell:#e2f3f0;
+  --ai:#4c35a0;--ail:#ede9f8;--ai2:#6b52c0;
+  --fn:'Sora',system-ui,sans-serif;
+  --fd:'Lora',Georgia,serif;
+  --r:8px;--rl:13px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  --shl:0 2px 8px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.07);
+}
+[data-dark]{
+  --bg:#0d0f15;--surf:#161920;--surf2:#1c1f2a;--surf3:#181b24;
+  --bdr:#252836;--bdr2:#313650;
+  --tx:#e6e3dc;--tx2:#8c8880;--tx3:#4a4840;
+  --ac:#3a6eb8;--ac2:#4a80cc;--acl:#101e30;
+  --gold:#d4982a;--goldl:#201800;
+  --grn:#38845a;--grnl:#0a1c10;
+  --amb:#d07018;--ambl:#1e1000;
+  --red:#c04040;--redl:#1e0808;
+  --tel:#28907a;--tell:#081814;
+  --ai:#7a60d0;--ail:#140e28;--ai2:#9478e0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fn);background:var(--bg);color:var(--tx);font-size:13.5px;line-height:1.65;transition:background .25s,color .25s}
+.layout{display:flex;height:100vh;overflow:hidden}
+.sb{width:230px;flex-shrink:0;background:var(--ac);display:flex;flex-direction:column;overflow-y:auto}
+.sb-head{padding:20px 17px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.sb-emblem{width:34px;height:34px;background:rgba(255,255,255,.14);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-name{font-family:var(--fd);font-size:14.5px;color:#fff;line-height:1.25;font-weight:500}
+.sb-sub{font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.05em}
+.sb-version{font-size:9px;color:rgba(255,255,255,.28);letter-spacing:.04em;margin-top:4px}
+.sb-sec{padding:9px 0 2px}
+.sb-lbl{font-size:8.5px;color:rgba(255,255,255,.27);letter-spacing:.12em;text-transform:uppercase;padding:0 17px 5px}
+.nb{all:unset;display:flex;align-items:center;gap:9px;padding:8px 17px;width:100%;cursor:pointer;font-size:12px;color:rgba(255,255,255,.56);transition:all .14s;border-left:3px solid transparent;font-family:var(--fn)}
+.nb:hover{color:#fff;background:rgba(255,255,255,.07);border-left-color:rgba(255,255,255,.2)}
+.nb.on{color:#fff;background:rgba(255,255,255,.11);border-left-color:#93bbde;font-weight:500}
+.nb-pip{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.48;flex-shrink:0}
+.nb.on .nb-pip{opacity:1;background:#93bbde}
+.nb-bdg{margin-left:auto;font-size:9px;background:rgba(255,255,255,.12);border-radius:9px;padding:1px 6px;color:rgba(255,255,255,.8)}
+.nb-ai{background:rgba(76,53,160,.18);border-left-color:rgba(120,90,200,.5)!important}
+.nb-ai.on{background:rgba(76,53,160,.32)!important;border-left-color:#b090f0!important}
+.sb-foot{margin-top:auto;padding:12px 17px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-tools{display:flex;gap:5px;margin-bottom:9px}
+.sb-tool{all:unset;flex:1;text-align:center;padding:5px 0;font-size:9.5px;font-family:var(--fn);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);border-radius:6px;color:rgba(255,255,255,.7);cursor:pointer;transition:all .14s}
+.sb-tool:hover{background:rgba(255,255,255,.16)}
+.sb-credits{font-size:9px;color:rgba(255,255,255,.24);line-height:1.7}
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--ac);color:rgba(255,255,255,.8);font-size:11px;padding:6px 26px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.topbar b{color:#fff}
+.tb-right{display:flex;align-items:center;gap:7px}
+.tb-btn{all:unset;padding:3px 9px;font-size:10px;font-family:var(--fn);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:5px;color:#fff;cursor:pointer;transition:all .14s}
+.tb-btn:hover{background:rgba(255,255,255,.22)}
+.scroller{flex:1;overflow-y:auto;overflow-x:hidden}
+.page{display:none;padding:24px 26px;animation:pgIn .2s ease}
+.page.on{display:block}
+@keyframes pgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.ph-left .ph-eye{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:3px}
+.ph-left .ph-title{font-family:var(--fd);font-size:24px;color:var(--tx);line-height:1.2;font-weight:500}
+.ph-left .ph-sub{font-size:11.5px;color:var(--tx2);margin-top:4px}
+.ph-acts{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;margin-top:4px}
+.btn{all:unset;padding:6px 13px;font-size:11.5px;font-family:var(--fn);font-weight:500;border:1px solid var(--bdr2);border-radius:var(--r);cursor:pointer;background:var(--surf);color:var(--tx);transition:all .14s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{background:var(--surf2)}
+.btn-p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn-p:hover{background:var(--ac2)}
+.btn-ai{background:var(--ai);color:#fff;border-color:var(--ai)}
+.btn-ai:hover{background:var(--ai2)}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--tx2)}
+.btn-ghost:hover{background:var(--surf2)}
+.btn-del{all:unset;color:var(--tx3);cursor:pointer;padding:3px 6px;border-radius:5px;font-family:var(--fn);font-size:12px;transition:all .14s}
+.btn-del:hover{background:var(--redl);color:var(--red)}
+.btn-ok{background:var(--grn);color:#fff;border-color:var(--grn)}
+.btn-ok:hover{background:#1d4e33}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-bottom:16px}
+.mc{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:13px 15px;position:relative;overflow:hidden;transition:box-shadow .15s,transform .15s}
+.mc:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px}
+.mc.c-bl::before{background:var(--ac)}.mc.c-go::before{background:var(--gold)}.mc.c-gr::before{background:var(--grn)}.mc.c-re::before{background:var(--red)}.mc.c-te::before{background:var(--tel)}.mc.c-ai::before{background:var(--ai)}
+.mc-lbl{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
+.mc-val{font-size:24px;font-family:var(--fd);line-height:1;font-weight:500}
+.mc-sub{font-size:10px;color:var(--tx3);margin-top:3px}
+.mc-trend{position:absolute;top:10px;right:10px;font-size:11px;font-weight:600}
+.cw{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.cw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.ct{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tx3)}
+.ci{position:relative;width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:14px}
+@media(max-width:880px){.g2{grid-template-columns:1fr}}
+.cat-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);margin-bottom:8px;overflow:hidden;box-shadow:var(--sh);transition:box-shadow .15s}
+.cat-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;user-select:none;transition:background .14s}
+.cat-hdr:hover{background:var(--surf2)}
+.cat-ic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;color:#fff}
+.cat-info{flex:1;min-width:0}
+.cat-title{font-weight:500;font-size:13px}
+.cat-meta{font-size:10px;color:var(--tx3);margin-top:1px}
+.cat-bdg{font-size:8px;font-weight:700;padding:2px 6px;border-radius:20px;margin-left:4px;vertical-align:middle}
+.cat-body{display:none;border-top:1px solid var(--bdr)}
+.cat-body.open{display:block}
+.q-list{padding:3px 16px}
+.q-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--bdr);transition:background .1s}
+.q-row:last-child{border-bottom:none}
+.q-row:hover{background:var(--surf2);margin:0 -16px;padding:9px 16px}
+.q-n{width:19px;height:19px;border-radius:5px;background:var(--surf2);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:var(--tx3);flex-shrink:0;margin-top:2px}
+.q-body{flex:1;min-width:0}
+.q-text{font-size:12.5px;color:var(--tx);line-height:1.5;margin-bottom:6px}
+.ans-wrap{display:flex;gap:4px;flex-wrap:wrap}
+.ab{all:unset;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:500;cursor:pointer;border:1px solid var(--bdr);background:var(--surf);color:var(--tx2);font-family:var(--fn);transition:all .14s;white-space:nowrap}
+.ab:hover{border-color:var(--ac);color:var(--ac);background:var(--acl)}
+.ab.s0{background:#fceaea;color:#8b2020;border-color:#e8aaaa}
+.ab.s1{background:#fdf1e0;color:#9e5800;border-color:#f0c870}
+.ab.s2{background:var(--acl);color:var(--ac);border-color:#9bbdd8}
+.ab.s3{background:var(--grnl);color:var(--grn);border-color:#8ecaa8}
+.ab.s4{background:var(--tell);color:var(--tel);border-color:#7ccfbe}
+.cat-ai-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 16px;background:var(--ail);border-top:1px solid rgba(76,53,160,.11);font-size:10.5px;color:var(--ai)}
+.cat-ai-bar button{all:unset;font-size:10px;font-family:var(--fn);padding:3px 9px;background:var(--ai);color:#fff;border-radius:5px;cursor:pointer;transition:background .14s}
+.cat-ai-bar button:hover{background:var(--ai2)}
+.add-q-bar{padding:9px 16px 12px;border-top:1px solid var(--bdr);background:var(--surf2);display:flex;gap:7px}
+.add-q-bar input{flex:1;padding:6px 10px;font-size:12px;font-family:var(--fn);border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf);color:var(--tx)}
+.add-q-bar input:focus{outline:none;border-color:var(--ac)}
+.chv{font-size:10px;color:var(--tx3);transition:transform .2s;flex-shrink:0}
+.chv.open{transform:rotate(180deg)}
+.ai-q-drop{display:none;padding:10px 16px 13px;background:var(--ail);border-top:1px solid rgba(76,53,160,.11)}
+.ai-q-drop.open{display:block}
+.gap-wrap{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh);margin-bottom:14px}
+.gap-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.gap-tbl th{text-align:left;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);padding:9px 12px;background:var(--surf2);border-bottom:1px solid var(--bdr)}
+.gap-tbl td{padding:9px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.gap-tbl tr:last-child td{border-bottom:none}
+.gap-tbl tr:hover td{background:var(--surf2)}
+.bar-bg{height:5px;background:var(--bg);border-radius:3px;width:78px}
+.bar-fg{height:5px;border-radius:3px;transition:width .5s}
+.pill{font-size:9.5px;font-weight:600;padding:2px 7px;border-radius:20px;white-space:nowrap;display:inline-block}
+.pg{background:var(--grnl);color:var(--grn)}.pa{background:var(--ambl);color:var(--amb)}.pr{background:var(--redl);color:var(--red)}.pb{background:var(--acl);color:var(--ac)}.pt{background:var(--tell);color:var(--tel)}.pz{background:var(--surf2);color:var(--tx3);border:1px solid var(--bdr)}.pai{background:var(--ail);color:var(--ai)}
+.mod-tabs{display:flex;border-bottom:1px solid var(--bdr);margin-bottom:16px;flex-wrap:wrap}
+.mod-tab{all:unset;padding:8px 16px;font-size:12px;font-family:var(--fn);cursor:pointer;color:var(--tx2);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .14s}
+.mod-tab:hover{color:var(--tx)}.mod-tab.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:500}
+.mod-pane{display:none}.mod-pane.on{display:block}
+.hint-box{font-size:11.5px;color:var(--tx2);background:var(--acl);border-left:3px solid var(--ac2);border-radius:0 var(--r) var(--r) 0;padding:8px 12px;margin-bottom:14px;line-height:1.5}
+.hint-ai{background:var(--ail)!important;border-left-color:var(--ai)!important}
+.wt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+@media(max-width:680px){.wt-grid{grid-template-columns:1fr}}
+.wt-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:11px 13px;display:flex;flex-direction:column;gap:7px}
+.wt-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wt-name{font-size:12px;font-weight:500}
+.wt-inp{width:48px;padding:4px 7px;font-size:12.5px;font-family:var(--fn);font-weight:500;border:1px solid var(--bdr);border-radius:var(--r);text-align:center;background:var(--surf);color:var(--tx)}
+.wt-inp:focus{outline:none;border-color:var(--ac)}
+.wt-bar-bg{height:4px;background:var(--bg);border-radius:2px;overflow:hidden}
+.wt-bar-fg{height:4px;border-radius:2px;transition:width .3s}
+.total-row{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.sim-row{display:flex;align-items:center;gap:11px;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:9px 13px;margin-bottom:7px}
+.sim-lbl{font-size:11.5px;font-weight:500;width:165px;flex-shrink:0}
+.sim-val{font-size:11.5px;font-weight:600;width:30px;text-align:right;flex-shrink:0}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-bottom:14px}
+.prog-list{display:flex;flex-direction:column;gap:7px}
+.prog-row{display:flex;align-items:center;gap:10px;font-size:11.5px}
+.prog-lbl{width:138px;flex-shrink:0;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog-track{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.prog-fill{height:6px;border-radius:3px;transition:width .5s}
+.prog-pct{width:28px;text-align:right;font-weight:500}
+.ai-layout{display:flex;gap:13px;height:calc(100vh - 210px);min-height:460px}
+.ai-tools-col{width:228px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.ai-tool{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:12px;cursor:pointer;transition:all .15s;border-top:2px solid var(--ai)}
+.ai-tool:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.ai-tool-em{font-size:18px;margin-bottom:5px}
+.ai-tool-title{font-size:11.5px;font-weight:600;margin-bottom:2px}
+.ai-tool-desc{font-size:10.5px;color:var(--tx2);line-height:1.5}
+.ai-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.ai-quick-row{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:9px}
+.ai-qbtn{all:unset;padding:4px 10px;font-size:10.5px;font-family:var(--fn);background:var(--ail);border:1px solid rgba(76,53,160,.16);border-radius:20px;color:var(--ai);cursor:pointer;transition:all .15s;white-space:nowrap}
+.ai-qbtn:hover{background:var(--ai);color:#fff}
+.ai-chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:13px;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rl) var(--rl) 0 0}
+.msg{max-width:84%;padding:10px 13px;border-radius:12px;font-size:12.5px;line-height:1.65}
+.msg.user{align-self:flex-end;background:var(--ac);color:#fff;border-radius:12px 12px 3px 12px}
+.msg.bot{align-self:flex-start;background:var(--surf);border:1px solid var(--bdr);border-radius:12px 12px 12px 3px;color:var(--tx)}
+.msg-from{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ai);margin-bottom:5px}
+.typing{display:flex;gap:4px;align-items:center;padding:3px 0}
+.typing span{width:6px;height:6px;background:var(--tx3);border-radius:50%;animation:bop .9s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.ai-input-bar{display:flex;gap:7px;padding:9px;background:var(--surf);border:1px solid var(--bdr);border-top:none;border-radius:0 0 var(--rl) var(--rl)}
+.ai-txt{flex:1;padding:7px 10px;font-size:12.5px;font-family:var(--fn);border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf2);color:var(--tx);resize:none;min-height:40px;max-height:100px}
+.ai-txt:focus{outline:none;border-color:var(--ai)}
+.ai-result{background:var(--ail);border:1px solid rgba(76,53,160,.14);border-radius:var(--rl);padding:12px;font-size:12px;line-height:1.7;color:var(--tx);display:none;margin-top:9px}
+.ai-result.show{display:block}
+.ai-result-title{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ai);margin-bottom:7px}
+.ai-spinner{display:none;align-items:center;gap:7px;font-size:11.5px;color:var(--ai);padding:7px 0}
+.ai-spinner.show{display:flex}
+.spin-ring{width:14px;height:14px;border:2px solid var(--ail);border-top-color:var(--ai);border-radius:50%;animation:spin .65s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.autoscore-panel{background:var(--ail);border:1px solid rgba(76,53,160,.15);border-radius:var(--rl);padding:15px;margin-bottom:14px;display:none}
+.autoscore-panel.open{display:block}
+.autoscore-panel h4{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ai);margin-bottom:6px}
+.autoscore-panel p{font-size:12px;color:var(--tx2);margin-bottom:9px;line-height:1.55}
+.autoscore-panel textarea{width:100%;min-height:64px;padding:7px 10px;font-size:12px;font-family:var(--fn);border:1px solid rgba(76,53,160,.2);border-radius:var(--r);background:var(--surf);color:var(--tx);resize:vertical}
+.autoscore-panel textarea:focus{outline:none;border-color:var(--ai)}
+.snap-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:11px 14px;display:flex;align-items:center;gap:11px;margin-bottom:7px;transition:box-shadow .15s}
+.snap-card:hover{box-shadow:var(--sh)}
+.snap-score{font-size:22px;font-family:var(--fd);font-weight:500;min-width:46px}
+.snap-info{flex:1}
+.snap-name{font-size:12.5px;font-weight:500}
+.snap-date{font-size:10px;color:var(--tx3);margin-top:1px}
+.snap-pills{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+.fb-form{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.fb-form h3{font-family:var(--fd);font-size:15.5px;margin-bottom:2px}
+.fb-form p{font-size:11.5px;color:var(--tx2);margin-bottom:14px}
+.fb-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+@media(max-width:560px){.fb-grid{grid-template-columns:1fr}}
+.fb-lbl{font-size:9.5px;font-weight:600;color:var(--tx3);margin-bottom:3px;letter-spacing:.05em;text-transform:uppercase}
+.fb-field{width:100%;padding:7px 10px;font-size:12.5px;font-family:var(--fn);border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf);color:var(--tx);transition:border .14s}
+.fb-field:focus{outline:none;border-color:var(--ac)}
+.fb-ta{resize:vertical;min-height:68px}
+.stars{display:flex;gap:4px}.star{font-size:20px;cursor:pointer;color:var(--bdr2);transition:transform .1s}.star.lit{color:var(--gold)}.star:hover{transform:scale(1.2)}
+.fb-ok{background:var(--grnl);border:1px solid #8ecaa8;border-radius:var(--r);padding:8px 12px;font-size:12px;color:var(--grn);display:none;align-items:center;gap:6px}
+.fb-entry{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--r);padding:11px 13px;margin-bottom:7px;position:relative}
+.fb-entry-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:4px}
+.fb-name{font-size:12.5px;font-weight:500}.fb-role{font-size:10.5px;color:var(--tx3)}
+.fb-ts{font-size:9.5px;color:var(--tx3)}
+.fb-comment{font-size:12px;color:var(--tx2);line-height:1.6;margin-top:4px}
+.fb-del{position:absolute;top:8px;right:8px;all:unset;color:var(--tx3);cursor:pointer;padding:2px 5px;border-radius:4px;font-family:var(--fn);font-size:12px}
+.fb-del:hover{background:var(--redl);color:var(--red)}
+.insight-strip{background:var(--ail);border:1px solid rgba(76,53,160,.15);border-radius:var(--rl);padding:13px 15px;margin-bottom:14px;display:none}
+.insight-strip.show{display:flex;gap:11px;align-items:flex-start}
+.insight-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.insight-body{flex:1}
+.insight-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ai);margin-bottom:4px}
+.insight-text{font-size:12.5px;line-height:1.7;color:var(--tx)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ac);color:#fff;padding:9px 16px;border-radius:var(--r);font-size:12.5px;box-shadow:var(--shl);transform:translateY(65px);opacity:0;transition:all .28s;z-index:9999;pointer-events:none}
+.toast.show{transform:none;opacity:1}
+.empty-state{color:var(--tx3);font-size:12.5px;padding:9px 0}
+.sec-title{font-family:var(--fd);font-size:15px;margin-bottom:11px;font-weight:500}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+@media print{.sb,.topbar,.ph-acts,.add-q-bar,.btn-del,.btn,.mod-tabs,.cat-ai-bar,.autoscore-panel,.insight-strip,.ai-layout,.ai-quick-row{display:none!important}.scroller{overflow:visible}.page{display:block!important;padding:10px}.layout{display:block}.main-wrap{overflow:visible}.cat-body{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sb">
+  <div class="sb-head">
+    <div class="sb-brand">
+      <div class="sb-emblem">📊</div>
+      <div><div class="sb-name">DG Quality<br>Dashboard</div></div>
+    </div>
+    <div class="sb-sub">DAMA DMBOK 2.0 · DCAM v3 · BCBS 239</div>
+    <div class="sb-version">v3.0 · AI Enhanced</div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Navigation</div>
+    <button class="nb on" id="nb-overview" onclick="nav('overview')"><span class="nb-pip"></span>Overview<span class="nb-bdg" id="b-ov">—</span></button>
+    <button class="nb" id="nb-questionnaire" onclick="nav('questionnaire')"><span class="nb-pip"></span>Questionnaire<span class="nb-bdg" id="b-q">0%</span></button>
+    <button class="nb" id="nb-gaps" onclick="nav('gaps')"><span class="nb-pip"></span>Gap Analysis</button>
+    <button class="nb" id="nb-scoremodel" onclick="nav('scoremodel')"><span class="nb-pip"></span>Score Modeller</button>
+    <button class="nb" id="nb-trend" onclick="nav('trend')"><span class="nb-pip"></span>Trend Tracker<span class="nb-bdg" id="b-snaps">0</span></button>
+    <button class="nb nb-ai" id="nb-ai" onclick="nav('ai')"><span class="nb-pip"></span>✦ AI Advisor<span class="nb-bdg" style="background:rgba(180,150,255,.22);color:#c0a8ff">New</span></button>
+    <button class="nb" id="nb-feedback" onclick="nav('feedback')"><span class="nb-pip"></span>Reviewer Feedback<span class="nb-bdg" id="b-fb">0</span></button>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Jump to category</div>
+    <button class="nb" onclick="jumpCat(0)" style="font-size:11px"><span class="nb-pip"></span>Data Dictionary</button>
+    <button class="nb" onclick="jumpCat(1)" style="font-size:11px"><span class="nb-pip"></span>Data Lineage</button>
+    <button class="nb" onclick="jumpCat(2)" style="font-size:11px"><span class="nb-pip"></span>Data Catalog</button>
+    <button class="nb" onclick="jumpCat(3)" style="font-size:11px"><span class="nb-pip"></span>Business Glossary</button>
+    <button class="nb" onclick="jumpCat(4)" style="font-size:11px"><span class="nb-pip"></span>DQ Rules</button>
+    <button class="nb" onclick="jumpCat(5)" style="font-size:11px"><span class="nb-pip"></span>AI/ML Readiness</button>
+    <button class="nb" onclick="jumpCat(6)" style="font-size:11px"><span class="nb-pip"></span>Banking Lens</button>
+  </div>
+  <div class="sb-foot">
+    <div class="sb-tools">
+      <button class="sb-tool" onclick="toggleDark()" id="dark-btn">🌙 Dark</button>
+      <button class="sb-tool" onclick="exportJSON()">⬇ Export</button>
+      <button class="sb-tool" onclick="saveSnapshot()">📸 Snap</button>
+    </div>
+    <div class="sb-credits">DAMA DMBOK 2.0 (2024 rev.)<br>DCAM v3 · EDM Council<br>BCBS 239 / RDARR<br>Powered by Claude AI</div>
+  </div>
+</aside>
+<div class="main-wrap">
+<div class="topbar">
+  <span><b>Data Governance Quality Dashboard</b> · Confidential — internal review</span>
+  <div class="tb-right">
+    <span id="ts-lbl" style="opacity:.5"></span>
+    <button class="tb-btn" onclick="saveSnapshot()">📸 Save snapshot</button>
+    <button class="tb-btn" onclick="window.print()">🖨 Print / PDF</button>
+  </div>
+</div>
+<div class="scroller">
+
+<!-- OVERVIEW -->
+<div class="page on" id="page-overview">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-eye">Executive summary</div><div class="ph-title">Governance Quality Overview</div><div class="ph-sub">Live composite maturity · updates as you answer questions</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-ai btn-sm" onclick="nav('ai')">✦ AI Advisor</button>
+      <button class="btn btn-sm" onclick="nav('questionnaire')">Start assessment →</button>
+      <button class="btn btn-p btn-sm" onclick="window.print()">Export PDF</button>
+    </div>
+  </div>
+  <div class="insight-strip" id="insight-strip"><div class="insight-icon">✦</div><div class="insight-body"><div class="insight-label">AI Insight</div><div class="insight-text" id="insight-text"></div></div><button class="btn btn-ai btn-sm" onclick="nav('ai')">Full advisor →</button></div>
+  <div class="mg" id="ov-mg"></div>
+  <div class="g2">
+    <div class="cw"><div class="cw-top"><div class="ct">Maturity radar</div></div><div class="ci" style="height:255px"><canvas id="ovRadar"></canvas></div></div>
+    <div class="cw" style="display:flex;flex-direction:column"><div class="cw-top"><div class="ct">Category scores</div></div><div class="prog-list" id="ov-prog" style="margin-top:3px"></div></div>
+  </div>
+  <div class="cw"><div class="cw-top"><div class="ct">Score distribution</div></div><div class="ci" style="height:190px"><canvas id="ovBar"></canvas></div></div>
+</div>
+
+<!-- QUESTIONNAIRE -->
+<div class="page" id="page-questionnaire">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-eye">Assessment</div><div class="ph-title">Questionnaire</div><div class="ph-sub">7 categories · 70+ questions · fully editable · framework-aligned</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-ai btn-sm" onclick="toggleAutoScore()">✦ AI Auto-suggest</button>
+      <button class="btn btn-sm" onclick="clearAll()">Clear all</button>
+      <button class="btn btn-p btn-sm" onclick="nav('gaps')">Gap analysis →</button>
+    </div>
+  </div>
+  <div class="autoscore-panel" id="autoscore-panel">
+    <h4>✦ AI Score Suggestions</h4>
+    <p>Describe your organisation's data governance posture. AI will suggest initial maturity scores for all 7 categories with rationale and priority actions.</p>
+    <textarea id="org-desc" placeholder="e.g. Mid-size UK retail bank, ~500 data assets, Collibra catalog but manual lineage, no formal DQ SLAs, BCBS 239 audit expected in H2…"></textarea>
+    <div style="display:flex;gap:7px;margin-top:8px;align-items:center">
+      <button class="btn btn-ai btn-sm" onclick="runAutoScore()">✦ Generate suggestions</button>
+      <button class="btn btn-ghost btn-sm" onclick="toggleAutoScore()">Cancel</button>
+      <div class="ai-spinner" id="as-spin"><div class="spin-ring"></div><span>Thinking…</span></div>
+    </div>
+    <div class="ai-result" id="as-result"></div>
+  </div>
+  <div id="q-container"></div>
+</div>
+
+<!-- GAP ANALYSIS -->
+<div class="page" id="page-gaps">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-eye">Results</div><div class="ph-title">Gap Analysis</div><div class="ph-sub">Weighted scores, maturity levels and remediation priorities</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-ai btn-sm" onclick="nav('ai');setTimeout(()=>sendQuick('Generate a full prioritised remediation roadmap from my current gaps with timelines and owners.'),350)">✦ AI Roadmap</button>
+      <button class="btn btn-sm" onclick="nav('scoremodel')">Score modeller →</button>
+      <button class="btn btn-p btn-sm" onclick="window.print()">Export PDF</button>
+    </div>
+  </div>
+  <div class="mg" id="gap-mg"></div>
+  <div class="gap-wrap"><table class="gap-tbl"><thead><tr><th>Category</th><th>Framework</th><th>Score</th><th>Progress</th><th>Maturity</th><th>Coverage</th><th>Priority</th><th>Weight</th></tr></thead><tbody id="gap-tbody"></tbody></table></div>
+  <div class="g2">
+    <div class="cw"><div class="cw-top"><div class="ct">Maturity radar</div></div><div class="ci" style="height:255px"><canvas id="gapRadar"></canvas></div></div>
+    <div class="cw"><div class="cw-top"><div class="ct">Gap priority breakdown</div></div><div class="ci" style="height:255px"><canvas id="gapDonut"></canvas></div></div>
+  </div>
+  <div class="cw"><div class="cw-top"><div class="ct">Answer distribution per category</div></div><div class="ci" style="height:210px"><canvas id="gapHeat"></canvas></div></div>
+</div>
+
+<!-- SCORE MODELLER -->
+<div class="page" id="page-scoremodel">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-eye">Statistical modelling</div><div class="ph-title">Score Modeller & Weights</div><div class="ph-sub">Configure weights · simulate scenarios · analyse distribution</div></div>
+    <div class="ph-acts">
+      <button class="btn btn-ai btn-sm" onclick="aiWeightAdvice()">✦ AI Weight Advice</button>
+      <button class="btn btn-sm" onclick="normalise()">Normalise to 100%</button>
+      <button class="btn btn-p btn-sm" onclick="applyAndGo()">Apply & view gaps →</button>
+    </div>
+  </div>
+  <div class="ai-spinner" id="wa-spin" style="margin-bottom:9px"><div class="spin-ring"></div><span>Analysing priorities…</span></div>
+  <div class="ai-result" id="wa-result" style="margin-bottom:13px"></div>
+  <div class="mod-tabs">
+    <button class="mod-tab on" onclick="modTab('weights',this)">Category weights</button>
+    <button class="mod-tab" onclick="modTab('simulate',this)">Simulate scores</button>
+    <button class="mod-tab" onclick="modTab('stats',this)">Statistics</button>
+  </div>
+  <div class="mod-pane on" id="mp-weights">
+    <div class="hint-box">Set relative importance (%) for each category. A G-SIB should weight Banking Lens 20–25%; analytics-first firms may prioritise AI/ML Readiness.</div>
+    <div class="wt-grid" id="wt-grid"></div>
+    <div class="total-row"><span style="font-size:12.5px;color:var(--tx2)">Total weight allocation</span><span id="wt-total" style="font-size:15px;font-weight:600">100%</span></div>
+    <div class="cw"><div class="cw-top"><div class="ct">Weight allocation</div></div><div class="ci" style="height:210px"><canvas id="wtDonut"></canvas></div></div>
+  </div>
+  <div class="mod-pane" id="mp-simulate">
+    <div class="hint-box">Drag sliders to model hypothetical maturity targets. Instantly see composite score uplift — useful for investment cases and roadmap decisions.</div>
+    <div id="sim-sliders"></div>
+    <div class="mg" id="sim-mg"></div>
+    <div class="cw"><div class="cw-top"><div class="ct">Simulated vs actual</div></div><div class="ci" style="height:245px"><canvas id="simChart"></canvas></div></div>
+  </div>
+  <div class="mod-pane" id="mp-stats">
+    <div class="hint-box">Statistical summary of current assessment. High coefficient of variation means governance maturity is uneven — some categories far ahead of others.</div>
+    <div class="st-grid" id="st-grid"></div>
+    <div class="cw"><div class="cw-top"><div class="ct">Score distribution histogram</div></div><div class="ci" style="height:210px"><canvas id="distChart"></canvas></div></div>
+    <div class="cw"><div class="cw-top"><div class="ct">Weighted contribution to composite score</div></div><div class="ci" style="height:205px"><canvas id="contChart"></canvas></div></div>
+  </div>
+</div>
+
+<!-- TREND TRACKER -->
+<div class="page" id="page-trend">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-eye">Historical tracking</div><div class="ph-title">Trend Tracker</div><div class="ph-sub">Save snapshots to track maturity improvement over quarterly cycles</div></div>
+    <div class="ph-acts"><button class="btn btn-p btn-sm" onclick="saveSnapshot()">📸 Save snapshot</button></div>
+  </div>
+  <div class="hint-box" style="margin-bottom:14px">Click <b>Save snapshot</b> after completing an assessment to record a named point-in-time score. Use this to demonstrate maturity improvement to leadership. Snapshots persist within this browser session.</div>
+  <div id="snap-list"></div>
+  <div class="empty-state" id="snap-empty">No snapshots yet. Complete some questions, then save a snapshot.</div>
+  <div class="cw" id="trend-wrap" style="display:none"><div class="cw-top"><div class="ct">Composite score over time</div></div><div class="ci" style="height:210px"><canvas id="trendChart"></canvas></div></div>
+</div>
+
+<!-- AI ADVISOR -->
+<div class="page" id="page-ai">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-eye">Artificial intelligence</div><div class="ph-title" style="color:var(--ai)">✦ AI Advisor</div><div class="ph-sub">Expert data governance intelligence · live access to your full assessment state</div></div>
+  </div>
+  <div class="ai-layout">
+    <div class="ai-tools-col">
+      <div class="ai-tool" onclick="sendQuick('Analyse my current scores and identify the top 3 critical gaps I should prioritise immediately, with specific expert recommendations for each.')"><div class="ai-tool-em">🔍</div><div class="ai-tool-title">Analyse my gaps</div><div class="ai-tool-desc">Top gaps with DQ expert recommendations</div></div>
+      <div class="ai-tool" onclick="sendQuick('Generate a detailed remediation roadmap for my assessment gaps, organised High/Medium/Low priority, with timelines, accountable owners and measurable success criteria.')"><div class="ai-tool-em">🗺️</div><div class="ai-tool-title">Remediation roadmap</div><div class="ai-tool-desc">Prioritised actions with timelines & owners</div></div>
+      <div class="ai-tool" onclick="sendQuick('Based on my BCBS 239 Banking Lens scores, give me a regulatory risk assessment and the specific actions needed to be ready for a supervisory review or ECB inspection.')"><div class="ai-tool-em">🏦</div><div class="ai-tool-title">BCBS 239 risk check</div><div class="ai-tool-desc">Regulatory exposure & supervisory readiness</div></div>
+      <div class="ai-tool" onclick="sendQuick('Review my AI/ML Readiness scores and tell me what specific data governance controls I must implement before deploying AI/ML models in a regulated financial services environment, aligned to DCAM v3.')"><div class="ai-tool-em">🤖</div><div class="ai-tool-title">AI/ML governance check</div><div class="ai-tool-desc">Controls for responsible AI in regulated FSI</div></div>
+      <div class="ai-tool" onclick="sendQuick('Write a concise executive board report summarising my data governance maturity status, key risks and recommended investment priorities. Use a tone appropriate for C-suite and non-technical board members.')"><div class="ai-tool-em">📋</div><div class="ai-tool-title">Draft board report</div><div class="ai-tool-desc">C-suite ready executive summary</div></div>
+      <div class="ai-tool" onclick="sendQuick('Compare my scores against typical industry benchmarks for a financial services firm. What are realistic 6-month and 12-month target scores for each category?')"><div class="ai-tool-em">📊</div><div class="ai-tool-title">Benchmark comparison</div><div class="ai-tool-desc">FSI benchmarks & realistic target-setting</div></div>
+      <div class="ai-tool" onclick="sendQuick('Identify the single category improvement that would give the highest composite score uplift given my current weights and gap profile. Provide the full calculation and rationale.')"><div class="ai-tool-em">🎯</div><div class="ai-tool-title">Highest ROI fix</div><div class="ai-tool-desc">Best single investment for score uplift</div></div>
+    </div>
+    <div class="ai-main">
+      <div class="ai-quick-row">
+        <button class="ai-qbtn" onclick="sendQuick('What does my composite score mean and how does it compare to a well-governed financial institution?')">What does my score mean?</button>
+        <button class="ai-qbtn" onclick="sendQuick('How should a D-SIB facing ECB BCBS 239 review set its category weights in this dashboard?')">D-SIB weight guidance</button>
+        <button class="ai-qbtn" onclick="sendQuick('Explain the new Currency dimension in DAMA DMBOK 2.0 and how to measure it in banking.')">DMBOK 2.0 currency dim.</button>
+        <button class="ai-qbtn" onclick="sendQuick('What are the root causes of low data lineage maturity in banking and how do I fix them systematically?')">Fix lineage gaps</button>
+        <button class="ai-qbtn" onclick="sendQuick('Suggest 5 additional assessment questions for my lowest-scoring category, aligned to DAMA DMBOK 2.0 best practices.')">Suggest more questions</button>
+      </div>
+      <div class="ai-chat" id="ai-chat">
+        <div class="msg bot">
+          <div class="msg-from">✦ AI Advisor · Powered by Claude</div>
+          Hello! I'm your AI Data Governance Advisor with live access to your full assessment — scores, weights, gaps and coverage.<br><br>
+          I can analyse critical gaps, write remediation roadmaps, assess BCBS 239 regulatory exposure, advise on AI/ML governance controls, draft board reports, benchmark against industry peers, and answer any data quality question in expert depth.<br><br>
+          Use the tool cards on the left, the quick prompts above, or type anything below.
+        </div>
+      </div>
+      <div class="ai-input-bar">
+        <textarea class="ai-txt" id="ai-txt" placeholder="Ask anything about your data governance assessment… (Enter to send · Shift+Enter for new line)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"></textarea>
+        <button class="btn btn-ai" onclick="sendAI()" style="align-self:flex-end">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+<div class="page" id="page-feedback">
+  <div class="ph">
+    <div class="ph-left"><div class="ph-eye">Collaborative review</div><div class="ph-title">Reviewer Feedback</div><div class="ph-sub">Open this file in any browser · no login required · entries persist in-session</div></div>
+    <div class="ph-acts"><button class="btn btn-sm" onclick="clearFb()">Clear all</button></div>
+  </div>
+  <div class="fb-form">
+    <h3>Add your feedback</h3>
+    <p>Complete the form and click Save. Your entry appears in the list below instantly.</p>
+    <div class="fb-grid">
+      <div><div class="fb-lbl">Your name</div><input class="fb-field" id="fb-name" placeholder="e.g. Jane Smith"/></div>
+      <div><div class="fb-lbl">Role / department</div><input class="fb-field" id="fb-role" placeholder="e.g. Chief Data Officer"/></div>
+      <div><div class="fb-lbl">Category reviewed</div>
+        <select class="fb-field" id="fb-cat">
+          <option value="">— Overall assessment —</option>
+          <option>Data Dictionary</option><option>Data Lineage</option><option>Data Catalog</option>
+          <option>Business Glossary</option><option>DQ Rules</option>
+          <option>AI/ML Readiness (DCAM v3)</option><option>Banking Lens (BCBS 239)</option>
+          <option>Score Modeller / Weights</option>
+        </select>
+      </div>
+      <div><div class="fb-lbl">Overall rating</div>
+        <div class="stars" id="fb-stars"><span class="star" onclick="setRating(1)">★</span><span class="star" onclick="setRating(2)">★</span><span class="star" onclick="setRating(3)">★</span><span class="star" onclick="setRating(4)">★</span><span class="star" onclick="setRating(5)">★</span></div>
+      </div>
+    </div>
+    <div style="margin-bottom:9px"><div class="fb-lbl">Observations / comments</div><textarea class="fb-field fb-ta" id="fb-comment" placeholder="e.g. The lineage questions should reference P3 reconciliation controls more explicitly…"></textarea></div>
+    <div style="margin-bottom:13px"><div class="fb-lbl">Suggested actions</div><textarea class="fb-field fb-ta" id="fb-actions" style="min-height:50px" placeholder="e.g. 1. Re-run after Q2 DQ remediation. 2. Escalate lineage gaps…"></textarea></div>
+    <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+      <button class="btn btn-ok" onclick="saveFb()">Save feedback</button>
+      <button class="btn btn-ghost" onclick="resetFb()">Reset</button>
+      <div class="fb-ok" id="fb-ok">✓ Feedback saved</div>
+    </div>
+  </div>
+  <div class="sec-title">Feedback entries (<span id="fb-count">0</span>)</div>
+  <div id="fb-list"></div>
+  <div class="empty-state" id="fb-empty">No feedback yet. Share this file and ask colleagues to open it in a browser.</div>
+</div>
+
+</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ALBL=['Not started','Partial / ad-hoc','Defined','Managed','Optimised'];
+const ASC=[0,25,50,75,100];
+const FW={dict:'DAMA DMBOK',lineage:'DAMA DMBOK',catalog:'DAMA DMBOK',glossary:'DAMA DMBOK',dqrules:'DAMA DMBOK',aiml:'DCAM v3',banking:'BCBS 239'};
+const CATS=[
+  {id:'dict',label:'Data Dictionary',col:'#14325a',icon:'D',qs:['Are data element names, definitions and formats documented for all critical data elements (CDEs)?','Is the data dictionary maintained and version-controlled with a formal change management process?','Are accountable business owners assigned to each data element in the dictionary?','Does the dictionary cover source system technical metadata alongside business definitions?','Are data types, lengths, nullability and allowed values recorded per element?','Is the dictionary integrated with your data catalog or metadata management tool?','Are sensitive or regulated data elements (PII, financial) flagged and classified?','Is there a formal process for resolving conflicting definitions across business units?']},
+  {id:'lineage',label:'Data Lineage',col:'#1a5c50',icon:'L',qs:['Is end-to-end data lineage documented for all critical data elements from source to report?','Are transformation rules and business logic captured at each lineage node?','Is lineage traceable at field level, not just system or application level?','Are lineage maps automatically generated or maintained via a formal documented process?','Is data lineage used to assess the impact of upstream changes before deployment?','Are lineage gaps identified, risk-ranked and tracked in a formal remediation log?','Does lineage coverage explicitly include all regulatory reporting outputs (BCBS 239 RDARR)?','Is lineage reviewed, validated and formally attested by data owners periodically?']},
+  {id:'catalog',label:'Data Catalog',col:'#a8720a',icon:'C',qs:['Is a data catalog deployed and actively used across both business and IT teams?','Are all major data assets (tables, datasets, APIs, reports, pipelines) registered in the catalog?','Does the catalog support keyword search, tagging and classification of data assets?','Is the catalog kept current via automated scanning or regular formal manual updates?','Does the catalog link data assets to business processes, use cases and CDEs?','Are data quality scores or profiling results surfaced within the catalog for each asset?','Is access governance (who can view/use assets) integrated with the catalog?','Does the catalog support data sharing or data marketplace capabilities?']},
+  {id:'glossary',label:'Business Glossary',col:'#6a2c7a',icon:'G',qs:['Is a business glossary established and accessible to all relevant internal stakeholders?','Are glossary terms formally linked to corresponding data dictionary elements?','Is there a governance workflow (data steward / SME review) for approving new terms?','Does the glossary cover regulatory and compliance terms with organisation-specific definitions?','Are glossary terms tagged to business domains, subject areas or data products?','Is there a formal resolution process for conflicting or duplicate terms across domains?','Is the glossary actively referenced during report design and data product development?','Does the glossary version-track definitional changes and their effective dates?']},
+  {id:'dqrules',label:'DQ Rules',col:'#256040',icon:'Q',qs:['Are DQ rules formally defined against DMBOK 2.0 dimensions: accuracy, completeness, consistency, timeliness, validity, uniqueness, currency?','Are DQ rules implemented as automated controls in data pipelines (not purely manual checks)?','Is a DQ scorecard published on a regular cadence to data owners and senior management?','Are DQ failures logged, triaged and remediated via a formal issue management process?','Are threshold-based alerts configured for breaches of critical data quality SLAs?','Are DQ rules linked to source system elements and designated critical data elements (CDEs)?','Is root cause analysis (RCA) formally conducted and documented for recurring DQ failures?','Are DQ service level agreements (SLAs) formally defined, monitored and reported?']},
+  {id:'aiml',label:'AI/ML Readiness',col:'#0f5068',icon:'A',badge:'DCAM v3',qs:['Is training data documented with provenance, version history, lineage and known biases? (DCAM v3 – Analytics Data Management)','Are data quality requirements for AI/ML models formally defined and enforced upstream in pipelines?','Is there a model registry tracking input data sources, feature sets, versions and full data lineage?','Are feature stores governed with metadata, ownership, refresh schedules and DQ controls?','Is AI/ML model performance monitored post-deployment with automated data drift and concept drift alerts?','Are ethical constraints, fairness criteria and bias thresholds documented in model design? (DCAM v3 – Data Ethics)','Does the organisation have a formal policy governing synthetic or anonymised data use in model training?','Are AI data governance roles (ML data steward, model risk owner, AI auditor) formally assigned?','Is there a defined process to retrain or retire models when upstream data schemas or definitions change?','Is explainability (XAI) and a full audit trail maintained for all AI decisions affecting customers or regulatory risk?']},
+  {id:'banking',label:'Banking Lens (BCBS 239)',col:'#8b3800',icon:'B',badge:'BCBS 239',qs:['P1 – Governance: Is there a board-approved RDARR policy covering risk data aggregation, reporting and data ownership?','P2 – Data architecture: Does IT infrastructure support automated, scalable risk data aggregation without manual intervention under BAU and stress?','P3 – Accuracy & integrity: Can the bank generate accurate, reconciled risk data meeting BAU and stress/crisis accuracy requirements?','P4 – Completeness: Is all material risk data captured across all legal entities, business lines, asset types, industries and geographies?','P5 – Timeliness: Can aggregate risk data be produced within regulatory and management reporting timeframes under stress conditions?','P6 – Adaptability: Can risk data be reaggregated on an ad-hoc basis to meet emergency or new regulatory reporting requests?','P7 – Accuracy (reporting): Are risk management reports reconciled, independently validated and free from material errors?','P8 – Comprehensiveness: Do risk reports cover all material risk areas with depth consistent with the bank\'s risk profile?','P9 – Clarity & usefulness: Are risk reports structured for informed decision-making by board and senior management?','P10 – Frequency: Are report frequencies formally defined by risk type and adaptable for crisis situations?','P11 – Distribution: Are risk reports distributed only to authorised recipients with access controls and audit trails?','P12 – Independent review: Is RDARR compliance independently validated by second and third lines of defence?']}
+];
+let answers={},weights={dict:15,lineage:15,catalog:10,glossary:10,dqrules:15,aiml:15,banking:20},simValues={},snapshots=[],fbRating=0,fbList=[],chatHistory=[],isDark=false,insightTimer=null;
+CATS.forEach(c=>{c.qs.forEach((_,i)=>{answers[c.id+'_'+i]=-1;});simValues[c.id]=50;});
+function cScore(cat){const v=cat.qs.map((_,i)=>answers[cat.id+'_'+i]).filter(v=>v>=0);if(!v.length)return null;return Math.round(v.reduce((s,v)=>s+ASC[v],0)/v.length);}
+function maturity(s){if(s===null)return{l:'Not assessed',c:'pz'};if(s<20)return{l:'Initial',c:'pr'};if(s<40)return{l:'Developing',c:'pr'};if(s<60)return{l:'Defined',c:'pa'};if(s<80)return{l:'Managed',c:'pb'};return{l:'Optimised',c:'pg'};}
+function priority(s){if(s===null||s<40)return{l:'High',c:'pr'};if(s<65)return{l:'Medium',c:'pa'};return{l:'Low',c:'pg'};}
+function bc(s){if(s===null)return'#bbb';if(s<40)return'#c74040';if(s<65)return'#c88a20';return'#256040';}
+function comp(){let ws=0,wt=0;CATS.forEach(c=>{const s=cScore(c),w=weights[c.id]||0;if(s!==null){ws+=s*w;wt+=w;}});return wt>0?Math.round(ws/wt):0;}
+function updateBadges(){const tot=Object.keys(answers).length,done=Object.values(answers).filter(v=>v>=0).length,p=tot>0?Math.round(done/tot*100):0;document.getElementById('b-q').textContent=p+'%';document.getElementById('b-ov').textContent=comp()+'%';document.getElementById('b-snaps').textContent=snapshots.length;document.getElementById('b-fb').textContent=fbList.length;}
+function toast(msg,dur=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
+function ctx(){const sc=CATS.map(c=>({cat:c.label,score:cScore(c),pri:priority(cScore(c)).l,ans:c.qs.filter((_,i)=>answers[c.id+'_'+i]>=0).length,tot:c.qs.length,w:weights[c.id]}));const cp=comp(),tot=Object.keys(answers).length,done=Object.values(answers).filter(v=>v>=0).length;return`LIVE ASSESSMENT — DG Quality Dashboard\nComposite: ${cp}% (${done}/${tot} answered)\nWeights: ${CATS.map(c=>`${c.label.replace(' (BCBS 239)','').split(' ')[0]}=${weights[c.id]}%`).join(', ')}\n\nScores:\n${sc.map(s=>`  ${s.cat}: ${s.score===null?'Not answered':s.score+'%'} — ${maturity(s.score).l}, ${s.pri} priority, ${s.ans}/${s.tot} answered, weight ${s.w}%`).join('\n')}\n\nCritical (<40%): ${sc.filter(s=>s.score!==null&&s.score<40).map(s=>s.cat).join(', ')||'None'}\nModerate (40-65%): ${sc.filter(s=>s.score!==null&&s.score>=40&&s.score<65).map(s=>s.cat).join(', ')||'None'}\nOn track (>65%): ${sc.filter(s=>s.score!==null&&s.score>=65).map(s=>s.cat).join(', ')||'None'}`;}
+function nav(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.nb').forEach(n=>n.classList.remove('on'));document.getElementById('page-'+id).classList.add('on');const nb=document.getElementById('nb-'+id);if(nb)nb.classList.add('on');if(id==='overview')renderOv();if(id==='gaps')renderGaps();if(id==='scoremodel'){buildWtGrid();buildSimSliders();buildStats();}if(id==='trend')renderTrend();}
+function toggleDark(){isDark=!isDark;document.documentElement.toggleAttribute('data-dark',isDark);document.getElementById('dark-btn').textContent=isDark?'☀️ Light':'🌙 Dark';}
+function exportJSON(){const d={exportedAt:new Date().toISOString(),compositeScore:comp(),weights,answers,snapshots:snapshots.map(s=>({name:s.name,score:s.score,date:s.date})),feedbackCount:fbList.length};const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dg_assessment_'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('✓ Exported as JSON');}
+function buildQ(){const con=document.getElementById('q-container');con.innerHTML='';CATS.forEach((cat,ci)=>{const a=cat.qs.filter((_,i)=>answers[cat.id+'_'+i]>=0).length,s=cScore(cat);const chip=s!==null?`<span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;background:${bc(s)}18;color:${bc(s)}">${s}%</span>`:'';const bdg=cat.badge?`<span class="cat-bdg" style="background:${cat.badge==='DCAM v3'?'#e2f3f0':'#faf0dc'};color:${cat.badge==='DCAM v3'?'#1a5c50':'#a8720a'}">${cat.badge}</span>`:'';const div=document.createElement('div');div.className='cat-card';div.id='cc'+ci;div.innerHTML=`<div class="cat-hdr" onclick="togCat(${ci})"><div class="cat-ic" style="background:${cat.col}">${cat.icon}</div><div class="cat-info"><div class="cat-title">${cat.label}${bdg}</div><div class="cat-meta">${a} of ${cat.qs.length} answered · weight ${weights[cat.id]}%</div></div>${chip}<span class="chv" id="chv${ci}">▼</span></div><div class="cat-body" id="cb${ci}"><div class="q-list" id="ql${ci}"></div><div class="cat-ai-bar"><span>✦ AI can suggest additional questions for this category</span><button onclick="aiSuggestQ(${ci})">Generate questions</button></div><div class="ai-q-drop" id="aqd${ci}"><div class="ai-spinner" id="aqs${ci}"><div class="spin-ring"></div><span>Generating…</span></div><div class="ai-result" id="aqr${ci}"></div></div><div class="add-q-bar"><input id="nq${ci}" placeholder="Add a custom question…" onkeydown="if(event.key==='Enter')addQ(${ci})"/><button class="btn btn-ok btn-sm" onclick="addQ(${ci})">+ Add</button></div></div>`;con.appendChild(div);renderQs(ci);});updateBadges();}
+function renderQs(ci){const cat=CATS[ci],list=document.getElementById('ql'+ci);if(!list)return;list.innerHTML='';cat.qs.forEach((q,qi)=>{const key=cat.id+'_'+qi,sel=answers[key],row=document.createElement('div');row.className='q-row';const opts=ALBL.map((a,ai)=>`<button class="ab${sel===ai?' s'+ai:''}" onclick="setAns('${key}',${ai},${ci},${qi})">${a}</button>`).join('');row.innerHTML=`<div class="q-n">${qi+1}</div><div class="q-body"><div class="q-text">${q}</div><div class="ans-wrap">${opts}</div></div><button class="btn-del" onclick="delQ(${ci},${qi})" title="Remove">✕</button>`;list.appendChild(row);});}
+function togCat(ci){document.getElementById('cb'+ci).classList.toggle('open');document.getElementById('chv'+ci).classList.toggle('open');}
+function jumpCat(ci){nav('questionnaire');setTimeout(()=>{const s=document.getElementById('cc'+ci);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});const b=document.getElementById('cb'+ci),c=document.getElementById('chv'+ci);if(b&&!b.classList.contains('open')){b.classList.add('open');c.classList.add('open');}},140);}
+function setAns(key,val,ci,qi){answers[key]=val;renderQs(ci);updateBadges();scheduleInsight();}
+function delQ(ci,qi){const cat=CATS[ci];cat.qs.splice(qi,1);const na={};Object.keys(answers).forEach(k=>{if(!k.startsWith(cat.id+'_')){na[k]=answers[k];return;}const idx=parseInt(k.split('_')[1]);if(idx<qi)na[k]=answers[k];else if(idx>qi)na[cat.id+'_'+(idx-1)]=answers[k];});answers=na;renderQs(ci);updateBadges();}
+function addQ(ci){const inp=document.getElementById('nq'+ci),txt=inp.value.trim();if(!txt)return;const cat=CATS[ci];answers[cat.id+'_'+cat.qs.length]=-1;cat.qs.push(txt);inp.value='';renderQs(ci);updateBadges();toast('Question added');}
+function clearAll(){if(!confirm('Clear all answers?'))return;Object.keys(answers).forEach(k=>answers[k]=-1);buildQ();toast('All answers cleared');}
+function toggleAutoScore(){document.getElementById('autoscore-panel').classList.toggle('open');}
+async function runAutoScore(){const desc=document.getElementById('org-desc').value.trim();if(!desc){alert('Please describe your organisation first.');return;}const sp=document.getElementById('as-spin');sp.classList.add('show');const r=document.getElementById('as-result');r.classList.remove('show');const resp=await claude([{role:'user',content:`You are a senior data governance expert. Based on this description: "${desc}"\n\nSuggest initial maturity scores (0=Not started,25=Partial,50=Defined,75=Managed,100=Optimised) for:\n1. Data Dictionary\n2. Data Lineage\n3. Data Catalog\n4. Business Glossary\n5. DQ Rules\n6. AI/ML Readiness (DCAM v3)\n7. Banking Lens (BCBS 239)\n\nFor each: suggested score, one-line rationale, one immediate action. Be concise and expert.`}]);sp.classList.remove('show');r.innerHTML=`<div class="ai-result-title">✦ AI Score Suggestions</div>${resp.replace(/\n/g,'<br/>')}`;r.classList.add('show');}
+async function aiSuggestQ(ci){const cat=CATS[ci];const drop=document.getElementById('aqd'+ci);drop.classList.add('open');const sp=document.getElementById('aqs'+ci);sp.classList.add('show');const r=document.getElementById('aqr'+ci);r.classList.remove('show');const s=cScore(cat);const resp=await claude([{role:'user',content:`You are a senior data governance expert. Generate 5 additional practical assessment questions for ${cat.label} (framework: ${FW[cat.id]}). Current score: ${s===null?'not assessed':s+'% ('+maturity(s).l+')'}.\n\nExisting questions:\n${cat.qs.map((q,i)=>`${i+1}. ${q}`).join('\n')}\n\nNew questions must: not duplicate existing ones, be ${FW[cat.id]}-aligned, be specific and measurable, be relevant to banking/financial services. Format as numbered list.`}]);sp.classList.remove('show');r.innerHTML=`<div class="ai-result-title">✦ Suggested questions for ${cat.label}</div><div style="font-size:12px;line-height:1.75">${resp.replace(/\n/g,'<br/>')}</div>`;r.classList.add('show');}
+async function aiWeightAdvice(){const sp=document.getElementById('wa-spin');sp.classList.add('show');const r=document.getElementById('wa-result');r.classList.remove('show');const resp=await claude([{role:'user',content:`You are a data governance consultant. ${ctx()}\nCurrent weights: ${CATS.map(c=>`${c.label.replace(' (BCBS 239)','').split(' ')[0]}=${weights[c.id]}%`).join(', ')}\n\nAnalyse if these weights are appropriate given the gap profile. Consider regulatory risk, critical gaps, AI readiness. Suggest revised weights if needed with brief rationale. Max 150 words. Be direct.`}]);sp.classList.remove('show');r.innerHTML=`<div class="ai-result-title">✦ AI Weight Advisor</div>${resp.replace(/\n/g,'<br/>')}`;r.classList.add('show');}
+function scheduleInsight(){clearTimeout(insightTimer);if(Object.values(answers).filter(v=>v>=0).length<6)return;insightTimer=setTimeout(async()=>{const resp=await claude([{role:'user',content:`You are a data governance expert. In exactly 2 sentences give a sharp executive insight about this assessment. Lead with the single most critical finding. Be specific.\n${ctx()}`}]);document.getElementById('insight-text').textContent=resp;document.getElementById('insight-strip').classList.add('show');},2200);}
+const SYS=`You are an expert data governance advisor with 20+ years experience in data quality management, DAMA DMBOK, DCAM, and BCBS 239/RDARR in financial services. You have live access to the user's full assessment. Be expert, practical, concise. Use specific DQ terminology. Reference actual scores when advising.`;
+async function sendAI(){const inp=document.getElementById('ai-txt');const msg=inp.value.trim();if(!msg)return;inp.value='';addMsg('user',msg);chatHistory.push({role:'user',content:msg});const thinkEl=addMsg('bot','<div class="typing"><span></span><span></span><span></span></div>',true);const msgs=chatHistory.map((m,i)=>i===chatHistory.length-1?{role:'user',content:`[LIVE ASSESSMENT CONTEXT]\n${ctx()}\n\nQuestion: ${m.content}`}:m);const resp=await claude(msgs,SYS);thinkEl.remove();chatHistory.push({role:'assistant',content:resp});addMsg('bot',resp);}
+async function sendQuick(p){nav('ai');await new Promise(r=>setTimeout(r,200));document.getElementById('ai-txt').value=p;sendAI();}
+function addMsg(role,html,raw=false){const chat=document.getElementById('ai-chat');const div=document.createElement('div');div.className='msg '+role;if(role==='bot'&&!raw)div.innerHTML=`<div class="msg-from">✦ AI Advisor</div>${html.replace(/\n/g,'<br/>')}`;else div.innerHTML=html;chat.appendChild(div);chat.scrollTop=chat.scrollHeight;return div;}
+async function claude(messages,system='You are a helpful data governance expert.'){try{const body={model:'claude-sonnet-4-20250514',max_tokens:1000,messages};if(system)body.system=system;const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(data.content?.[0]?.text)return data.content[0].text;return'Unable to generate response. Please try again.';}catch(e){return'Connection error. Check your network and try again.';}}
+let _ovR=null,_ovB=null;
+function renderOv(){const c=comp(),tot=Object.keys(answers).length,done=Object.values(answers).filter(v=>v>=0).length,crit=CATS.filter(x=>{const s=cScore(x);return s!==null&&s<40;}).length,mod=CATS.filter(x=>{const s=cScore(x);return s!==null&&s>=40&&s<65;}).length,trend=snapshots.length>=2?snapshots.at(-1).score-snapshots.at(-2).score:null;const th=trend!==null?`<div class="mc-trend" style="color:${trend>=0?'var(--grn)':'var(--red)'}">${trend>=0?'↑':'↓'}${Math.abs(trend)}%</div>`:'';document.getElementById('ov-mg').innerHTML=`<div class="mc c-bl"><div class="mc-lbl">Composite score</div><div class="mc-val" style="color:${bc(c)}">${c}%</div><div class="mc-sub">Weighted average</div>${th}</div><div class="mc c-go"><div class="mc-lbl">Coverage</div><div class="mc-val">${tot>0?Math.round(done/tot*100):0}%</div><div class="mc-sub">${done}/${tot} answered</div></div><div class="mc c-re"><div class="mc-lbl">Critical gaps</div><div class="mc-val" style="color:var(--red)">${crit}</div><div class="mc-sub">Below 40%</div></div><div class="mc c-te"><div class="mc-lbl">Moderate gaps</div><div class="mc-val" style="color:var(--amb)">${mod}</div><div class="mc-sub">40–65%</div></div><div class="mc c-ai"><div class="mc-lbl">Snapshots</div><div class="mc-val">${snapshots.length}</div><div class="mc-sub">Trend points</div></div>`;const pl=document.getElementById('ov-prog');pl.innerHTML='';CATS.forEach(cat=>{const s=cScore(cat);pl.innerHTML+=`<div class="prog-row"><div class="prog-lbl">${cat.label.replace(' (BCBS 239)','')}</div><div class="prog-track"><div class="prog-fill" style="width:${s||0}%;background:${cat.col}"></div></div><div class="prog-pct" style="color:${bc(s)}">${s===null?'—':s+'%'}</div></div>`;});if(_ovR)_ovR.destroy();_ovR=new Chart(document.getElementById('ovRadar'),{type:'radar',data:{labels:CATS.map(c=>c.label.replace(' (BCBS 239)','')),datasets:[{data:CATS.map(c=>cScore(c)||0),backgroundColor:'rgba(20,50,90,.1)',borderColor:'#14325a',pointBackgroundColor:CATS.map(c=>c.col),pointRadius:5,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'transparent',font:{size:9}},pointLabels:{font:{size:10}},grid:{color:'rgba(128,128,128,.12)'},angleLines:{color:'rgba(128,128,128,.12)'}}}}});if(_ovB)_ovB.destroy();_ovB=new Chart(document.getElementById('ovBar'),{type:'bar',data:{labels:CATS.map(c=>c.label.replace(' (BCBS 239)','')),datasets:[{data:CATS.map(c=>cScore(c)||0),backgroundColor:CATS.map(c=>c.col+'cc'),borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',stepSize:25}},x:{ticks:{font:{size:10},maxRotation:30}}}}});}
+let _gR=null,_gD=null,_gH=null;
+function renderGaps(){const c=comp(),tot=Object.keys(answers).length,done=Object.values(answers).filter(v=>v>=0).length,crit=CATS.filter(x=>{const s=cScore(x);return s!==null&&s<40;}).length,mod=CATS.filter(x=>{const s=cScore(x);return s!==null&&s>=40&&s<65;}).length;document.getElementById('gap-mg').innerHTML=`<div class="mc c-bl"><div class="mc-lbl">Composite score</div><div class="mc-val" style="color:${bc(c)}">${c}%</div><div class="mc-sub">Weighted avg.</div></div><div class="mc c-go"><div class="mc-lbl">Coverage</div><div class="mc-val">${tot>0?Math.round(done/tot*100):0}%</div><div class="mc-sub">${done}/${tot} answered</div></div><div class="mc c-re"><div class="mc-lbl">Critical gaps</div><div class="mc-val" style="color:var(--red)">${crit}</div><div class="mc-sub">Score &lt;40%</div></div><div class="mc c-te"><div class="mc-lbl">Moderate gaps</div><div class="mc-val" style="color:var(--amb)">${mod}</div><div class="mc-sub">Score 40–65%</div></div>`;const tb=document.getElementById('gap-tbody');tb.innerHTML='';CATS.forEach(cat=>{const s=cScore(cat),m=maturity(s),p=priority(s),a=cat.qs.filter((_,i)=>answers[cat.id+'_'+i]>=0).length,fc=cat.id==='aiml'?'pt':cat.id==='banking'?'pa':'pb';tb.innerHTML+=`<tr><td style="font-weight:500">${cat.label}</td><td><span class="pill ${fc}">${FW[cat.id]}</span></td><td style="font-weight:600;color:${bc(s)}">${s===null?'—':s+'%'}</td><td><div class="bar-bg"><div class="bar-fg" style="width:${s||0}%;background:${bc(s)}"></div></div></td><td><span class="pill ${m.c}">${m.l}</span></td><td style="color:var(--tx2)">${a}/${cat.qs.length}</td><td><span class="pill ${p.c}">${p.l}</span></td><td style="font-weight:500">${weights[cat.id]||0}%</td></tr>`;});if(_gR)_gR.destroy();_gR=new Chart(document.getElementById('gapRadar'),{type:'radar',data:{labels:CATS.map(c=>c.label.replace(' (BCBS 239)','')),datasets:[{data:CATS.map(c=>cScore(c)||0),backgroundColor:'rgba(20,50,90,.08)',borderColor:'#14325a',pointBackgroundColor:CATS.map(c=>c.col),pointRadius:5,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:'transparent',font:{size:9}},pointLabels:{font:{size:10}},grid:{color:'rgba(128,128,128,.12)'},angleLines:{color:'rgba(128,128,128,.12)'}}}}});const hC=CATS.filter(x=>{const s=cScore(x);return s!==null&&s<40;}).length,mC=CATS.filter(x=>{const s=cScore(x);return s!==null&&s>=40&&s<65;}).length,lC=CATS.filter(x=>{const s=cScore(x);return s!==null&&s>=65;}).length,nC=CATS.filter(x=>cScore(x)===null).length;if(_gD)_gD.destroy();_gD=new Chart(document.getElementById('gapDonut'),{type:'doughnut',data:{labels:['Critical (<40%)','Moderate (40-65%)','On track (>65%)','Not assessed'],datasets:[{data:[hC,mC,lC,nC],backgroundColor:['#c74040','#c88a20','#256040','#aaa'],borderWidth:2,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:9}}}}});if(_gH)_gH.destroy();const dsets=ALBL.map((a,ai)=>({label:a,data:CATS.map(cat=>cat.qs.filter((_,i)=>answers[cat.id+'_'+i]===ai).length),backgroundColor:['rgba(199,64,64,.75)','rgba(200,138,32,.75)','rgba(20,50,90,.7)','rgba(37,96,64,.7)','rgba(26,92,80,.7)'][ai],stack:'s',borderRadius:3}));_gH=new Chart(document.getElementById('gapHeat'),{type:'bar',data:{labels:CATS.map(c=>c.label.replace(' (BCBS 239)','')),datasets:dsets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10,padding:9}}},scales:{x:{stacked:true,ticks:{font:{size:10},maxRotation:30}},y:{stacked:true,ticks:{precision:0},title:{display:true,text:'# Questions',font:{size:10}}}}}});}
+let _wD=null,_sC=null,_dC=null,_cC=null;
+function buildWtGrid(){const g=document.getElementById('wt-grid');g.innerHTML='';CATS.forEach(cat=>{const w=weights[cat.id]||0,card=document.createElement('div');card.className='wt-card';card.innerHTML=`<div class="wt-top"><div class="wt-name">${cat.label}</div><div style="display:flex;align-items:center;gap:5px"><input class="wt-inp" id="wi-${cat.id}" type="number" value="${w}" min="0" max="100" oninput="updW()"/><span style="font-size:10.5px;color:var(--tx3)">%</span></div></div><div class="wt-bar-bg"><div class="wt-bar-fg" id="wbf-${cat.id}" style="width:${Math.min(w,100)}%;background:${cat.col}"></div></div>`;g.appendChild(card);});updW();}
+function updW(){let t=0;CATS.forEach(cat=>{const v=Math.max(0,parseInt(document.getElementById('wi-'+cat.id)?.value)||0);weights[cat.id]=v;t+=v;const b=document.getElementById('wbf-'+cat.id);if(b)b.style.width=Math.min(v,100)+'%';});const el=document.getElementById('wt-total');if(el){el.textContent=t+'%';el.style.color=t===100?'var(--grn)':t>100?'var(--red)':'var(--amb)';}renderWD();}
+function normalise(){const t=CATS.reduce((s,c)=>s+(parseInt(document.getElementById('wi-'+c.id)?.value)||0),0);if(!t)return;CATS.forEach(cat=>{const v=Math.round((weights[cat.id]||0)*100/t);weights[cat.id]=v;const i=document.getElementById('wi-'+cat.id);if(i)i.value=v;const b=document.getElementById('wbf-'+cat.id);if(b)b.style.width=Math.min(v,100)+'%';});updW();toast('Weights normalised to 100%');}
+function renderWD(){if(_wD)_wD.destroy();_wD=new Chart(document.getElementById('wtDonut'),{type:'doughnut',data:{labels:CATS.map(c=>c.label.replace(' (BCBS 239)','')),datasets:[{data:CATS.map(c=>weights[c.id]||0),backgroundColor:CATS.map(c=>c.col),borderWidth:2,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:10,padding:8}}}}});}
+function applyAndGo(){CATS.forEach(cat=>{const i=document.getElementById('wi-'+cat.id);if(i)weights[cat.id]=parseInt(i.value)||0;});nav('gaps');}
+function modTab(id,btn){document.querySelectorAll('.mod-pane').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.mod-tab').forEach(b=>b.classList.remove('on'));document.getElementById('mp-'+id).classList.add('on');btn.classList.add('on');if(id==='simulate')buildSimSliders();if(id==='stats')buildStats();}
+function buildSimSliders(){const con=document.getElementById('sim-sliders');con.innerHTML='';CATS.forEach(cat=>{const row=document.createElement('div');row.className='sim-row';row.innerHTML=`<span class="sim-lbl" style="color:${cat.col}">${cat.label.replace(' (BCBS 239)','')}</span><input type="range" style="flex:1;accent-color:${cat.col};cursor:pointer" min="0" max="100" step="5" value="${simValues[cat.id]}" id="sv-${cat.id}" oninput="updSim()"/><span class="sim-val" id="svv-${cat.id}">${simValues[cat.id]}%</span>`;con.appendChild(row);});renderSC();}
+function updSim(){CATS.forEach(cat=>{const v=parseInt(document.getElementById('sv-'+cat.id)?.value)||0;simValues[cat.id]=v;const el=document.getElementById('svv-'+cat.id);if(el)el.textContent=v+'%';});renderSC();}
+function renderSC(){const sC=Math.round(CATS.reduce((s,c)=>s+simValues[c.id]*(weights[c.id]||0),0)/Math.max(1,CATS.reduce((s,c)=>s+(weights[c.id]||0),0))),aC=comp();document.getElementById('sim-mg').innerHTML=`<div class="mc c-bl"><div class="mc-lbl">Simulated composite</div><div class="mc-val" style="color:${bc(sC)}">${sC}%</div><div class="mc-sub">If targets achieved</div></div><div class="mc c-te"><div class="mc-lbl">Actual composite</div><div class="mc-val" style="color:${bc(aC)}">${aC}%</div><div class="mc-sub">Current assessment</div></div><div class="mc c-gr"><div class="mc-lbl">Uplift delta</div><div class="mc-val" style="color:var(--grn)">${sC>=aC?'+':''}${sC-aC}%</div><div class="mc-sub">Simulated improvement</div></div>`;if(_sC)_sC.destroy();_sC=new Chart(document.getElementById('simChart'),{type:'bar',data:{labels:CATS.map(c=>c.label.replace(' (BCBS 239)','')),datasets:[{label:'Simulated target',data:CATS.map(c=>simValues[c.id]),backgroundColor:'rgba(20,50,90,.75)',borderRadius:4},{label:'Actual score',data:CATS.map(c=>cScore(c)||0),backgroundColor:'rgba(37,96,64,.62)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:10}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',stepSize:25}},x:{ticks:{font:{size:10},maxRotation:30}}}}});}
+function buildStats(){const scores=CATS.map(c=>cScore(c)).filter(s=>s!==null),sg=document.getElementById('st-grid');if(!scores.length){sg.innerHTML='<p style="color:var(--tx3);font-size:12.5px">Complete some questions first.</p>';return;}const mean=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length),sorted=[...scores].sort((a,b)=>a-b),median=scores.length%2===0?(sorted[scores.length/2-1]+sorted[scores.length/2])/2:sorted[Math.floor(scores.length/2)],sd=Math.round(Math.sqrt(scores.reduce((s,v)=>s+(v-mean)**2,0)/scores.length)),mn=Math.min(...scores),mx=Math.max(...scores),cv=mean>0?Math.round(sd/mean*100):0;sg.innerHTML=`<div class="mc c-bl"><div class="mc-lbl">Mean</div><div class="mc-val">${mean}%</div><div class="mc-sub">Unweighted avg.</div></div><div class="mc c-te"><div class="mc-lbl">Median</div><div class="mc-val">${median}%</div><div class="mc-sub">Central tendency</div></div><div class="mc c-go"><div class="mc-lbl">Std deviation</div><div class="mc-val">${sd}</div><div class="mc-sub">Score spread</div></div><div class="mc c-re"><div class="mc-lbl">Range</div><div class="mc-val">${mn}–${mx}%</div><div class="mc-sub">Min to max</div></div><div class="mc c-ai"><div class="mc-lbl">Coeff of variation</div><div class="mc-val">${cv}%</div><div class="mc-sub">Relative dispersion</div></div>`;const bins=['0–20','21–40','41–60','61–80','81–100'],counts=[0,0,0,0,0];scores.forEach(s=>{if(s<=20)counts[0]++;else if(s<=40)counts[1]++;else if(s<=60)counts[2]++;else if(s<=80)counts[3]++;else counts[4]++;});if(_dC)_dC.destroy();_dC=new Chart(document.getElementById('distChart'),{type:'bar',data:{labels:bins,datasets:[{data:counts,backgroundColor:['#c74040bb','#c88a20bb','#14325abb','#256040bb','#1a5c50bb'],borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,ticks:{precision:0},title:{display:true,text:'Categories'}},x:{title:{display:true,text:'Score band'}}}}});if(_cC)_cC.destroy();const contribs=CATS.map(c=>{const s=cScore(c);return s!==null?Math.round(s*(weights[c.id]||0)/100):0;});_cC=new Chart(document.getElementById('contChart'),{type:'bar',data:{labels:CATS.map(c=>c.label.replace(' (BCBS 239)','')),datasets:[{data:contribs,backgroundColor:CATS.map(c=>c.col+'cc'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Contribution (pts)'}},y:{ticks:{font:{size:10.5}}}}}});}
+let _tC=null;
+function saveSnapshot(){const done=Object.values(answers).filter(v=>v>=0).length;if(done<3){toast('Answer at least 3 questions first');return;}const name=prompt('Label this snapshot (e.g. "Q1 2025 Baseline")','Snapshot '+(snapshots.length+1));if(!name)return;snapshots.push({score:comp(),date:new Date().toLocaleString(),name,cats:CATS.map(c=>({id:c.id,label:c.label,score:cScore(c)}))});updateBadges();renderTrend();toast('📸 Snapshot saved: '+name);}
+function renderTrend(){const list=document.getElementById('snap-list'),empty=document.getElementById('snap-empty'),wrap=document.getElementById('trend-wrap');document.getElementById('b-snaps').textContent=snapshots.length;if(!snapshots.length){list.innerHTML='';empty.style.display='block';wrap.style.display='none';return;}empty.style.display='none';wrap.style.display='block';list.innerHTML='';[...snapshots].reverse().forEach((s,ri)=>{const i=snapshots.length-1-ri,div=document.createElement('div');div.className='snap-card';const pills=s.cats.filter(c=>c.score!==null).map(c=>`<span class="pill pz" style="font-size:9px">${c.label.replace(' (BCBS 239)','').split(' ')[0]} ${c.score}%</span>`).join('');div.innerHTML=`<div class="snap-score" style="color:${bc(s.score)}">${s.score}%</div><div class="snap-info"><div class="snap-name">${s.name}</div><div class="snap-date">${s.date}</div><div class="snap-pills">${pills}</div></div><button class="btn-del" onclick="delSnap(${i})">✕</button>`;list.appendChild(div);});if(_tC)_tC.destroy();_tC=new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:snapshots.map(s=>s.name),datasets:[{label:'Composite score',data:snapshots.map(s=>s.score),borderColor:'#14325a',backgroundColor:'rgba(20,50,90,.07)',pointBackgroundColor:snapshots.map(s=>bc(s.score)),pointRadius:6,tension:.3,borderWidth:2.5,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',stepSize:25}},x:{ticks:{font:{size:11}}}}}});}
+function delSnap(i){if(!confirm('Delete this snapshot?'))return;snapshots.splice(i,1);renderTrend();toast('Snapshot deleted');}
+function setRating(r){fbRating=r;document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('lit',i<r));}
+function saveFb(){const nm=document.getElementById('fb-name').value.trim(),com=document.getElementById('fb-comment').value.trim();if(!nm||!com){alert('Please fill in name and comment.');return;}fbList.push({nm,role:document.getElementById('fb-role').value.trim(),cat:document.getElementById('fb-cat').value||'Overall assessment',com,act:document.getElementById('fb-actions').value.trim(),rat:fbRating,ts:new Date().toLocaleString()});renderFbList();resetFb();const ok=document.getElementById('fb-ok');ok.style.display='flex';setTimeout(()=>ok.style.display='none',2800);updateBadges();toast('✓ Feedback saved');}
+function resetFb(){['fb-name','fb-role','fb-comment','fb-actions'].forEach(id=>document.getElementById(id).value='');document.getElementById('fb-cat').value='';fbRating=0;document.querySelectorAll('.star').forEach(s=>s.classList.remove('lit'));}
+function deleteFb(i){if(!confirm('Remove this entry?'))return;fbList.splice(i,1);renderFbList();updateBadges();}
+function clearFb(){if(!fbList.length)return;if(!confirm('Clear all feedback?'))return;fbList=[];renderFbList();updateBadges();}
+function renderFbList(){const list=document.getElementById('fb-list'),empty=document.getElementById('fb-empty');document.getElementById('fb-count').textContent=fbList.length;if(!fbList.length){list.innerHTML='';empty.style.display='block';return;}empty.style.display='none';list.innerHTML='';fbList.forEach((f,i)=>{const stars='★'.repeat(f.rat)+'☆'.repeat(5-f.rat),d=document.createElement('div');d.className='fb-entry';d.innerHTML=`<button class="fb-del" onclick="deleteFb(${i})">✕</button><div class="fb-entry-top"><div><span class="fb-name">${f.nm}</span>${f.role?` <span class="fb-role">· ${f.role}</span>`:''}</div><div style="display:flex;gap:7px;align-items:center">${f.rat?`<span style="color:var(--gold);font-size:12px">${stars}</span>`:''}<span class="fb-ts">${f.ts}</span></div></div><div style="margin-bottom:4px"><span class="pill pb" style="font-size:9px">${f.cat}</span></div>${f.com?`<div class="fb-comment">${f.com}</div>`:''}${f.act?`<div style="font-size:11px;color:var(--tx3);margin-top:5px;border-top:1px solid var(--bdr);padding-top:5px"><strong style="color:var(--tx2)">Actions:</strong> ${f.act}</div>`:''}`;list.appendChild(d);});}
+document.addEventListener('keydown',e=>{if(e.altKey){const m={'1':'overview','2':'questionnaire','3':'gaps','4':'scoremodel','5':'trend','6':'ai','7':'feedback'};if(m[e.key]){e.preventDefault();nav(m[e.key]);}if(e.key==='d'){e.preventDefault();toggleDark();}if(e.key==='s'){e.preventDefault();saveSnapshot();}if(e.key==='e'){e.preventDefault();exportJSON();}}});
+document.getElementById('ts-lbl').textContent='Generated: '+new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+buildQ();updateBadges();
+</script>
+</body>
+</html>
